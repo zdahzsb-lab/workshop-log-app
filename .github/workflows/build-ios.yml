@@ -6,11 +6,11 @@ on:
       runner:
         description: 'macOS 构建机型号（若排队慢可换另一个）'
         type: choice
-        default: macos-15
+        default: macos-26-intel
         options:
+          - macos-26-intel
           - macos-15
           - macos-26
-          - macos-26-intel
   push:
     branches: [main]
     paths:
@@ -30,7 +30,7 @@ permissions:
 jobs:
   build-ios:
     name: Build iOS (.ipa)
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 25
 
     steps:
