@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #effaf7;
+  --color-brand-100: #d8f3ec;
+  --color-brand-200: #b3e6dc;
+  --color-brand-300: #80d2c5;
+  --color-brand-400: #4bb6a9;
+  --color-brand-500: #27998d;
+  --color-brand-600: #197b73;
+  --color-brand-700: #15635e;
+  --color-brand-800: #144f4c;
+  --color-brand-900: #133f3e;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    background: #f2f5f4;
+    color: #17211f;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  input, select, textarea, button {
+    font: inherit;
+  }
+  input, select, textarea {
+    font-size: 16px; /* 防止 iPhone 聚焦输入框时自动放大页面 */
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-slate-100;
+    min-height: 46px;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 font-semibold text-white shadow-sm transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40;
+    min-height: 46px;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-medium text-slate-700 transition active:scale-[0.99] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/30;
+    min-height: 44px;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 font-medium text-red-700 transition active:scale-[0.99] hover:bg-red-100 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/30;
+    min-height: 44px;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-600 transition hover:bg-slate-100 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/30;
+    min-height: 40px;
+  }
+  .card {
+    @apply rounded-2xl bg-white shadow-[0_1px_2px_rgba(15,35,30,0.05),0_4px_16px_rgba(15,35,30,0.04)];
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium leading-none;
+  }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-sheet {
+  animation: sheet-up 0.2s ease-out;
+}
+@keyframes toast-in {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-toast {
+  animation: toast-in 0.18s ease-out;
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+.pb-safe-nav { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }

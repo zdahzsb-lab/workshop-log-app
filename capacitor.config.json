@@ -1,0 +1,29 @@
+{
+  "appId": "com.workshoplog.app",
+  "appName": "设备日志",
+  "webDir": "dist",
+  "backgroundColor": "#f2f5f4",
+  "android": {
+    "backgroundColor": "#f2f5f4",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#f2f5f4",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "launchAutoHide": false,
+      "backgroundColor": "#15635e",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "LIGHT",
+      "backgroundColor": "#ffffff"
+    }
+  }
+}
