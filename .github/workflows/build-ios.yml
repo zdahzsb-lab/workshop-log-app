@@ -2,6 +2,15 @@ name: Build iOS IPA
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS 构建机型号（若排队慢可换另一个）'
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-26
+          - macos-26-intel
   push:
     branches: [main]
     paths:
@@ -21,12 +30,22 @@ permissions:
 jobs:
   build-ios:
     name: Build iOS (.ipa)
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 25
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Select Xcode 26 (if installed)
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          XCODE26=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$XCODE26" ]; then
+            echo "Selecting $XCODE26"
+            sudo xcode-select -s "$XCODE26/Contents/Developer"
+          fi
+          xcodebuild -version
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -40,9 +59,8 @@ jobs:
           npm run build
           npx cap sync ios
 
-      - name: Inspect Xcode environment
+      - name: Inspect Xcode project
         run: |
-          xcodebuild -version
           xcodebuild -list -project ios/App/App.xcodeproj
 
       - name: Check signing secrets
