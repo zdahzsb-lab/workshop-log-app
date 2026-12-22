@@ -5,12 +5,18 @@ import { STATUS, STATUS_ORDER } from '../constants.js'
 import { activeOptions, sortByDate } from '../utils.js'
 
 const EMPTY = {
-  keyword: '', equipment: '', project: '', channel: '', fault: '', status: '', dateFrom: '', dateTo: '',
+  keyword: '', equipment: '', category: '', project: '', channel: '', fault: '', status: '', dateFrom: '', dateTo: '',
 }
 
 export default function SearchPage({ logs, allOptions, onEdit, onDelete, onHistory }) {
   const [filters, setFilters] = useState(EMPTY)
   const set = (key, value) => setFilters(f => ({ ...f, [key]: value }))
+
+  const categories = useMemo(() => {
+    const set0 = new Set(activeOptions(allOptions, 'equipment_category'))
+    logs.forEach(l => { if (!l.deleted_at && l.equipment_category) set0.add(l.equipment_category) })
+    return [...set0]
+  }, [allOptions, logs])
 
   const projects = useMemo(() => {
     const set0 = new Set(activeOptions(allOptions, 'project_code'))
@@ -33,6 +39,7 @@ export default function SearchPage({ logs, allOptions, onEdit, onDelete, onHisto
     const list = logs.filter(l => {
       if (l.deleted_at) return false
       if (equipment && !String(l.equipment_code).toLowerCase().includes(equipment)) return false
+      if (filters.category && l.equipment_category !== filters.category) return false
       if (filters.project && l.project_code !== filters.project) return false
       if (channel && !String(l.channel).toLowerCase().includes(channel)) return false
       if (filters.fault && !(l.fault_codes || []).includes(filters.fault)) return false
@@ -41,7 +48,7 @@ export default function SearchPage({ logs, allOptions, onEdit, onDelete, onHisto
       if (filters.dateTo && l.log_date > filters.dateTo) return false
       if (q) {
         const haystack = [
-          l.equipment_code, l.project_code, l.channel, l.description, l.log_date,
+          l.equipment_code, l.equipment_category, l.project_code, l.channel, l.description, l.log_date,
           ...(l.tags || []), ...(l.fault_codes || []), STATUS[l.status]?.label,
         ].join(' ').toLowerCase()
         if (!haystack.includes(q)) return false
@@ -71,7 +78,7 @@ export default function SearchPage({ logs, allOptions, onEdit, onDelete, onHisto
             className="field pl-10"
             value={filters.keyword}
             onChange={e => set('keyword', e.target.value)}
-            placeholder="搜索设备、备注、标签、故障码…"
+            placeholder="搜索设备、分类、备注、标签、故障码…"
             aria-label="关键词"
           />
         </label>
@@ -80,6 +87,13 @@ export default function SearchPage({ logs, allOptions, onEdit, onDelete, onHisto
           <div>
             <label htmlFor="f-equipment" className="mb-1 block text-xs font-semibold text-slate-500">设备号</label>
             <input id="f-equipment" className="field py-2" value={filters.equipment} onChange={e => set('equipment', e.target.value)} placeholder="如 2-16" autoCapitalize="off" spellCheck={false} />
+          </div>
+          <div>
+            <label htmlFor="f-category" className="mb-1 block text-xs font-semibold text-slate-500">设备分类</label>
+            <select id="f-category" className="field py-2" value={filters.category} onChange={e => set('category', e.target.value)}>
+              <option value="">全部分类</option>
+              {categories.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
           </div>
           <div>
             <label htmlFor="f-project" className="mb-1 block text-xs font-semibold text-slate-500">项目号</label>
@@ -106,7 +120,7 @@ export default function SearchPage({ logs, allOptions, onEdit, onDelete, onHisto
               {STATUS_ORDER.map(s => <option key={s} value={s}>{STATUS[s].label}</option>)}
             </select>
           </div>
-          <div className="col-span-2 sm:col-span-1">
+          <div className="col-span-2 sm:col-span-3">
             <span className="mb-1 block text-xs font-semibold text-slate-500">日期范围（可选）</span>
             <div className="flex items-center gap-1.5">
               <input type="date" className="field min-w-0 flex-1 px-2 py-2" value={filters.dateFrom} onChange={e => set('dateFrom', e.target.value)} aria-label="开始日期" />

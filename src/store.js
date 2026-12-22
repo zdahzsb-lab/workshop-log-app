@@ -13,7 +13,7 @@ const qidFor = (entity, id) => `${entity}:${id}`
 const tableName = entity => (entity === 'logs' ? 'work_logs' : 'work_options')
 
 export const LOG_FIELDS = [
-  'id', 'user_id', 'log_date', 'equipment_code', 'project_code', 'channel',
+  'id', 'user_id', 'log_date', 'equipment_code', 'equipment_category', 'project_code', 'channel',
   'fault_codes', 'tags', 'description', 'status', 'is_sample',
   'created_at', 'updated_at', 'deleted_at',
 ]
@@ -26,6 +26,7 @@ function cleanLog(log, userId, now) {
     user_id: userId,
     log_date: log.log_date,
     equipment_code: String(log.equipment_code || '').trim(),
+    equipment_category: String(log.equipment_category || '').trim(),
     project_code: String(log.project_code || ''),
     channel: String(log.channel || ''),
     fault_codes: [...new Set(faults.map(String).map(s => s.trim()).filter(Boolean))],

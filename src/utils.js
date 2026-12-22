@@ -113,9 +113,9 @@ function csvCell(value) {
 }
 
 export function buildCSV(logs) {
-  const header = ['日期', '设备编号', '项目号', '通道号', '故障码', '问题现象标签', '原因与排查备注', '处理状态', '创建时间', '更新时间']
+  const header = ['日期', '设备编号', '设备分类', '项目号', '通道号', '故障码', '问题现象标签', '原因与排查备注', '处理状态', '创建时间', '更新时间']
   const rows = sortByDate(logs).map(l => [
-    l.log_date, l.equipment_code, l.project_code, l.channel,
+    l.log_date, l.equipment_code, l.equipment_category || '', l.project_code, l.channel,
     (l.fault_codes || []).join('、'), (l.tags || []).join('、'),
     l.description, STATUS[l.status]?.label || l.status, l.created_at, l.updated_at,
   ])
@@ -123,9 +123,9 @@ export function buildCSV(logs) {
 }
 
 function exportTableRows(logs) {
-  const header = ['日期', '设备编号', '项目号', '通道号', '故障码', '问题现象标签', '原因与排查备注', '处理状态', '创建时间', '更新时间']
+  const header = ['日期', '设备编号', '设备分类', '项目号', '通道号', '故障码', '问题现象标签', '原因与排查备注', '处理状态', '创建时间', '更新时间']
   const rows = sortByDate(logs).map(l => [
-    l.log_date, l.equipment_code, l.project_code, l.channel,
+    l.log_date, l.equipment_code, l.equipment_category || '', l.project_code, l.channel,
     (l.fault_codes || []).join('、'), (l.tags || []).join('、'),
     l.description, STATUS[l.status]?.label || l.status, l.created_at, l.updated_at,
   ])
@@ -136,7 +136,7 @@ function exportTableRows(logs) {
 export async function buildXLSX(logs) {
   const XLSX = await import('xlsx')
   const ws = XLSX.utils.aoa_to_sheet(exportTableRows(logs))
-  ws['!cols'] = [{ wch: 12 }, { wch: 13 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 28 }, { wch: 52 }, { wch: 16 }, { wch: 25 }, { wch: 25 }]
+  ws['!cols'] = [{ wch: 12 }, { wch: 13 }, { wch: 15 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 28 }, { wch: 52 }, { wch: 16 }, { wch: 25 }, { wch: 25 }]
   ws['!autofilter'] = { ref: ws['!ref'] }
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, '设备维护日志')
@@ -164,6 +164,7 @@ export function generateReport(logs, start, end) {
     lines.push('')
     lines.push(`${i + 1}. [${l.log_date}] ${l.equipment_code} ｜ ${STATUS[l.status]?.label || l.status}`)
     const meta = []
+    if (l.equipment_category) meta.push(`分类：${l.equipment_category}`)
     if (l.project_code) meta.push(`项目：${l.project_code}`)
     if (l.channel) meta.push(`通道：${l.channel}`)
     if (l.fault_codes?.length) meta.push(`故障码：${l.fault_codes.join('、')}`)
@@ -233,6 +234,7 @@ export function validateBackup(input) {
       id: raw.id,
       log_date: raw.log_date,
       equipment_code: equipment,
+      equipment_category: String(raw.equipment_category || '').trim(),
       project_code: String(raw.project_code || ''),
       channel: String(raw.channel || ''),
       fault_codes: asStringArray(raw.fault_codes),
@@ -280,43 +282,43 @@ export function createSampleLogs() {
   const twoDaysAgo = shiftDate(today, -2)
   const base = (over) => ({
     id: newId(),
-    project_code: '', channel: '', fault_codes: [], tags: [], description: '',
+    equipment_category: '', project_code: '', channel: '', fault_codes: [], tags: [], description: '',
     status: 'pending', is_sample: true, created_at: new Date().toISOString(), deleted_at: null,
     ...over,
   })
   return [
     base({
-      log_date: today, equipment_code: '2-16-3', project_code: 'A01', channel: '1-4',
+      log_date: today, equipment_code: '2-16-3', equipment_category: '分容/充放电机', project_code: 'A01', channel: '1-4',
       fault_codes: ['06'], tags: ['跳闸', '风机报警'], status: 'quoted',
       description: '现场跳闸，排查为驱动箱风机报警，已报价更换风机，配件未到、暂未更换。',
     }),
     base({
-      log_date: twoDaysAgo, equipment_code: '2-16-3', project_code: 'A01', channel: '1-4',
+      log_date: twoDaysAgo, equipment_code: '2-16-3', equipment_category: '分容/充放电机', project_code: 'A01', channel: '1-4',
       fault_codes: ['06'], tags: ['风机报警'], status: 'observing',
       description: '驱动箱报风机报警，清理滤网后暂时运行，继续观察是否复发。',
     }),
     base({
-      log_date: today, equipment_code: '3-15-1', project_code: 'A01', channel: '1-4',
+      log_date: today, equipment_code: '3-15-1', equipment_category: '化成', project_code: 'A01', channel: '1-4',
       tags: ['断电', '自动门坏'], status: 'do_not_touch',
       description: '设备已断电，现场挂“勿动”标识，等待负责人到场确认。',
     }),
     base({
-      log_date: today, equipment_code: '3-24-3', project_code: 'B02', channel: '1-16',
+      log_date: today, equipment_code: '3-24-3', equipment_category: '预充电', project_code: 'B02', channel: '1-16',
       fault_codes: ['06', '0B'], tags: ['无输出', '查不到日志'], status: 'pending',
       description: '多通道无输出，故障码 06、0B；现场未采集到电压，查不到运行日志，待进一步排查。',
     }),
     base({
-      log_date: yesterday, equipment_code: '4-29-4', project_code: 'B02', channel: '1-4',
+      log_date: yesterday, equipment_code: '4-29-4', equipment_category: 'DCR', project_code: 'B02', channel: '1-4',
       fault_codes: ['05'], tags: ['跳空开'], status: 'observing',
       description: '通道 1-4 报 05，检查为跳空开，复位后电压正常，继续观察。',
     }),
     base({
-      log_date: yesterday, equipment_code: '2-6-3', project_code: 'A01', channel: '1-4',
+      log_date: yesterday, equipment_code: '2-6-3', equipment_category: '夹具机', project_code: 'A01', channel: '1-4',
       fault_codes: ['05'], tags: ['输入电流线烧'], status: 'quoted',
       description: '输入电流线烧损，已报价，暂未更换，等待配件。',
     }),
     base({
-      log_date: yesterday, equipment_code: '2-36-4', project_code: 'A01', channel: '28',
+      log_date: yesterday, equipment_code: '2-36-4', equipment_category: 'OCV', project_code: 'A01', channel: '28',
       tags: ['逆变器坏', '无输出'], status: 'done',
       description: '已更换逆变器，重新上电后输出正常，现场确认完成。',
     }),

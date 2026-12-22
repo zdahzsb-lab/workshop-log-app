@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Wrench, FolderKanban, Hash, Clock, Pencil, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
+import { Wrench, Layers, FolderKanban, Hash, Clock, Pencil, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
 import { STATUS } from '../constants.js'
 import { formatDateTime, formatShortDate } from '../utils.js'
 
@@ -29,11 +29,16 @@ export default function LogCard({ log, onHistory, onEdit, onDelete, showDate = f
         </span>
       </div>
 
-      {(log.project_code || log.channel || log.fault_codes?.length || showDate) && (
+      {(log.equipment_category || log.project_code || log.channel || log.fault_codes?.length || showDate) && (
         <div className={`mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-600 ${danger ? 'pl-1.5' : ''}`}>
           {showDate && (
             <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 font-semibold text-slate-700">
               {formatShortDate(log.log_date)}
+            </span>
+          )}
+          {log.equipment_category && (
+            <span className="inline-flex items-center gap-1 rounded-md border border-teal-200 bg-teal-50 px-2 py-1 font-semibold text-teal-900">
+              <Layers size={12} /> {log.equipment_category}
             </span>
           )}
           {log.project_code && (

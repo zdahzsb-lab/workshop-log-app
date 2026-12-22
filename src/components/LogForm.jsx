@@ -12,6 +12,7 @@ export default function LogForm({ log, initialDate, trial, logs, allOptions, onS
   const [form, setForm] = useState(() => ({
     log_date: log?.log_date || initialDate || todayStr(),
     equipment_code: log?.equipment_code || '',
+    equipment_category: log?.equipment_category || '',
     project_code: log?.project_code || '',
     channel: log?.channel || '',
     fault_codes: [...(log?.fault_codes || [])],
@@ -19,16 +20,30 @@ export default function LogForm({ log, initialDate, trial, logs, allOptions, onS
     description: log?.description || '',
     status: log?.status || 'pending',
   }))
+  const [newCategory, setNewCategory] = useState('')
   const [newProject, setNewProject] = useState('')
   const [newFault, setNewFault] = useState('')
   const [newTag, setNewTag] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
+  const categories = activeOptions(allOptions, 'equipment_category')
   const tags = activeOptions(allOptions, 'tags')
   const faultCodes = activeOptions(allOptions, 'fault_codes')
   const projects = activeOptions(allOptions, 'project_code')
   const suggestions = equipmentSuggestions(logs)
+
+  // 根据历史记录推断某设备编号最近使用的设备分类
+  const categoryByEquipment = useMemo(() => {
+    const map = new Map()
+    const sorted = [...(logs || [])]
+      .filter(l => !l.deleted_at && l.equipment_code && l.equipment_category)
+      .sort((a, b) => String(b.log_date).localeCompare(String(a.log_date)) || String(b.created_at).localeCompare(String(a.created_at)))
+    for (const item of sorted) {
+      if (!map.has(item.equipment_code)) map.set(item.equipment_code, item.equipment_category)
+    }
+    return map
+  }, [logs])
 
   const visibleSuggestions = useMemo(() => {
     const q = form.equipment_code.trim().toLowerCase()
@@ -44,6 +59,14 @@ export default function LogForm({ log, initialDate, trial, logs, allOptions, onS
     [key]: f[key].includes(value) ? f[key].filter(v => v !== value) : [...f[key], value],
   }))
 
+  function pickEquipment(code) {
+    setForm(f => ({
+      ...f,
+      equipment_code: code,
+      equipment_category: f.equipment_category || categoryByEquipment.get(code) || '',
+    }))
+  }
+
   async function handleAddOption(kind, name, after) {
     const trimmed = name.trim()
     if (!trimmed) return
@@ -53,6 +76,15 @@ export default function LogForm({ log, initialDate, trial, logs, allOptions, onS
       if (!ok) return
     }
     after(trimmed)
+  }
+
+  async function addCategory() {
+    const name = newCategory.trim()
+    if (!name) return
+    await handleAddOption('equipment_category', name, value => {
+      setField('equipment_category', value)
+      setNewCategory('')
+    })
   }
 
   async function addProject() {
@@ -94,6 +126,7 @@ export default function LogForm({ log, initialDate, trial, logs, allOptions, onS
       id: idRef.current,
       log_date: form.log_date,
       equipment_code: equipment,
+      equipment_category: form.equipment_category.trim(),
       project_code: form.project_code,
       channel: form.channel.trim(),
       fault_codes: [...new Set(form.fault_codes.map(s => s.trim()).filter(Boolean))],
@@ -126,6 +159,8 @@ export default function LogForm({ log, initialDate, trial, logs, allOptions, onS
     </button>
   )
 
+  const allCategories = form.equipment_category && !categories.includes(form.equipment_category)
+    ? [...categories, form.equipment_category] : categories
   const allProjects = form.project_code && !projects.includes(form.project_code)
     ? [...projects, form.project_code] : projects
   const allTags = [...new Set([...tags, ...form.tags])]
@@ -177,12 +212,37 @@ export default function LogForm({ log, initialDate, trial, logs, allOptions, onS
             {visibleSuggestions.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {visibleSuggestions.map(code => (
-                  <button key={code} type="button" onClick={() => setField('equipment_code', code)} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-600 hover:border-brand-300 hover:bg-brand-50">
+                  <button key={code} type="button" onClick={() => pickEquipment(code)} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-600 hover:border-brand-300 hover:bg-brand-50">
                     <Wrench size={11} /> {code}
                   </button>
                 ))}
               </div>
             )}
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-2 text-sm font-semibold text-slate-700">设备分类 <span className="ml-1 text-xs font-normal text-slate-400">单选，可新增</span></p>
+          <div className="flex flex-wrap gap-2">
+            {allCategories.map(value => tagChip(
+              value,
+              form.equipment_category === value,
+              () => setField('equipment_category', form.equipment_category === value ? '' : value)
+            ))}
+          </div>
+          <div className="mt-2 flex gap-2">
+            <input
+              type="text"
+              className="field min-w-0 flex-1 py-2"
+              value={newCategory}
+              onChange={e => setNewCategory(e.target.value)}
+              placeholder="新增设备分类，如 静置架、堆垛机…"
+              aria-label="新增设备分类"
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCategory() } }}
+            />
+            <button type="button" className="btn-secondary shrink-0 px-3 text-sm" onClick={addCategory} disabled={!newCategory.trim()}>
+              <Plus size={16} /> 新增
+            </button>
           </div>
         </div>
 

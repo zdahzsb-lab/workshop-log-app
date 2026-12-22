@@ -94,11 +94,15 @@ export default function HomePage({
           <h2 className="text-sm font-bold text-slate-800">当天记录统计</h2>
           <span className="text-xs text-slate-500">共 <strong className="text-base font-bold text-slate-800">{dayLogs.length}</strong> 条</span>
         </div>
-        <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+          <div className="rounded-xl bg-brand-50/70 px-1 py-2 text-center">
+            <div className="text-[11px] font-semibold text-brand-800">全部</div>
+            <div className="mt-0.5 text-xl font-extrabold text-brand-900">{dayLogs.length}</div>
+          </div>
           {STATUS_ORDER.map(s => (
             <div key={s} className="rounded-xl bg-slate-50 px-1 py-2 text-center">
               <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-slate-500">
-                <span className={`h-1.5 w-1.5 rounded-full ${STATUS[s].dot}`} />
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS[s].dot}`} />
                 <span className="truncate">{STATUS[s].short}</span>
               </div>
               <div className="mt-0.5 text-xl font-extrabold text-slate-800">{counts[s]}</div>

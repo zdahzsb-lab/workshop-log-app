@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Wrench, Pencil, FolderKanban, Hash } from 'lucide-react'
+import { Wrench, Layers, Pencil, FolderKanban, Hash } from 'lucide-react'
 import Modal from './Modal.jsx'
 import { STATUS } from '../constants.js'
 import { formatDateCN, sortForHistory } from '../utils.js'
@@ -9,9 +9,15 @@ export default function HistoryModal({ equipmentCode, logs, onClose, onEdit }) {
     () => sortForHistory(logs.filter(l => !l.deleted_at && l.equipment_code === equipmentCode)),
     [logs, equipmentCode]
   )
+  const latestCategory = items.find(l => l.equipment_category)?.equipment_category || ''
 
   return (
-    <Modal title={`设备履历 · ${equipmentCode}`} subtitle={`共 ${items.length} 条历史记录，按日期倒序排列`} onClose={onClose} size="max-w-2xl">
+    <Modal
+      title={`设备履历 · ${equipmentCode}`}
+      subtitle={`${latestCategory ? `${latestCategory} · ` : ''}共 ${items.length} 条历史记录，按日期倒序排列`}
+      onClose={onClose}
+      size="max-w-2xl"
+    >
       {items.length === 0 ? (
         <p className="py-8 text-center text-sm text-slate-500">这台设备暂时没有其他记录。</p>
       ) : (
@@ -30,8 +36,9 @@ export default function HistoryModal({ equipmentCode, logs, onClose, onEdit }) {
                     </div>
                     <span className={`chip border py-1.5 ${st.badge}`}>{st.label}</span>
                   </div>
-                  {(log.project_code || log.channel || log.fault_codes?.length) && (
+                  {(log.equipment_category || log.project_code || log.channel || log.fault_codes?.length) && (
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                      {log.equipment_category && <span className="inline-flex items-center gap-1 rounded bg-teal-50 px-1.5 py-0.5 font-semibold text-teal-900"><Layers size={11} /> {log.equipment_category}</span>}
                       {log.project_code && <span className="inline-flex items-center gap-1"><FolderKanban size={12} /> {log.project_code}</span>}
                       {log.channel && <span className="inline-flex items-center gap-1"><Hash size={12} /> 通道 {log.channel}</span>}
                       {(log.fault_codes || []).map(code => <span key={code} className="rounded bg-amber-50 px-1.5 py-0.5 font-bold text-amber-900">故障 {code}</span>)}

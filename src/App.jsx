@@ -274,6 +274,7 @@ export default function App() {
   const handleImport = useCallback(async (items, date) => {
     const records = items.map(it => ({
       id: newId(), log_date: date, equipment_code: it.equipment_code,
+      equipment_category: it.equipment_category || '',
       project_code: '', channel: '', fault_codes: [], tags: [],
       description: it.description || '', status: 'pending', is_sample: false,
       created_at: new Date().toISOString(), deleted_at: null,
@@ -590,6 +591,7 @@ export default function App() {
       {importDate !== null && (
         <ImportModal
           initialDate={importDate}
+          allOptions={allOptions}
           onClose={() => setImportDate(null)}
           onImport={handleImport}
         />

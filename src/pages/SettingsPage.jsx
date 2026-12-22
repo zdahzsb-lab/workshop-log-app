@@ -174,7 +174,7 @@ export default function SettingsPage({
         <h2 className="font-bold text-slate-800">快捷选项管理</h2>
         <p className="mt-0.5 text-xs text-slate-500">新增或删除后{trial ? '保存在本机' : '自动同步到其他设备'}；已有记录中的标签不会丢失。</p>
 
-        <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+        <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:grid-cols-4">
           {Object.entries(OPTION_KINDS).map(([kind, cfg]) => (
             <button
               key={kind}
@@ -278,7 +278,7 @@ export default function SettingsPage({
           <dl className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs">
             <div>
               <dt className="text-slate-500">应用版本</dt>
-              <dd className="mt-0.5 text-sm font-bold text-slate-800">v1.0.0</dd>
+              <dd className="mt-0.5 text-sm font-bold text-slate-800">v1.1.0</dd>
             </div>
             <div>
               <dt className="text-slate-500">运行环境</dt>

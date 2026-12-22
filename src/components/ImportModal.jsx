@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { AlertTriangle, Trash2, ArrowLeft, ListChecks } from 'lucide-react'
 import Modal from './Modal.jsx'
-import { isValidDateString, parseImportText, todayStr } from '../utils.js'
+import { activeOptions, isValidDateString, parseImportText, todayStr } from '../utils.js'
 
-export default function ImportModal({ initialDate, onClose, onImport }) {
+export default function ImportModal({ initialDate, allOptions = [], onClose, onImport }) {
   const [step, setStep] = useState('input')
   const [text, setText] = useState('')
   const [items, setItems] = useState([])
   const [leading, setLeading] = useState([])
   const [date, setDate] = useState(initialDate || todayStr())
+  const [defaultCategory, setDefaultCategory] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const categories = activeOptions(allOptions, 'equipment_category')
 
   function parse() {
     const parsed = parseImportText(text)
@@ -20,13 +22,18 @@ export default function ImportModal({ initialDate, onClose, onImport }) {
     }
     if (!isValidDateString(date)) { setError('请先选择归属日期'); return }
     setError('')
-    setItems(parsed.items)
+    setItems(parsed.items.map(it => ({ ...it, equipment_category: defaultCategory })))
     setLeading(parsed.leading)
     setStep('preview')
   }
 
   function updateItem(key, field, value) {
     setItems(list => list.map(it => it.key === key ? { ...it, [field]: value } : it))
+  }
+
+  function applyDefaultCategory(value) {
+    setDefaultCategory(value)
+    setItems(list => list.map(it => ({ ...it, equipment_category: value })))
   }
 
   async function confirm() {
@@ -38,6 +45,7 @@ export default function ImportModal({ initialDate, onClose, onImport }) {
     setError('')
     const ok = await onImport(items.map(it => ({
       equipment_code: it.equipment_code.trim(),
+      equipment_category: String(it.equipment_category || '').trim(),
       description: it.description.trim(),
     })), date)
     setBusy(false)
@@ -77,10 +85,19 @@ export default function ImportModal({ initialDate, onClose, onImport }) {
             <p className="mt-1">行首是设备编号（如 <b>2-16-3</b>）加空格，就作为一条新记录；后面不匹配的行，会自动拼到上一条的备注里。</p>
           </div>
 
-          <div>
-            <label htmlFor="import-date" className="mb-1.5 block text-sm font-semibold text-slate-700">这批记录的归属日期</label>
-            <input id="import-date" type="date" className="field" value={date} onChange={e => setDate(e.target.value)} />
-            <p className="mt-1 text-xs text-slate-400">导入后仍可在单条记录里修改日期。</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="import-date" className="mb-1.5 block text-sm font-semibold text-slate-700">这批记录的归属日期</label>
+              <input id="import-date" type="date" className="field" value={date} onChange={e => setDate(e.target.value)} />
+              <p className="mt-1 text-xs text-slate-400">导入后仍可在单条记录里修改日期。</p>
+            </div>
+            <div>
+              <label htmlFor="import-category" className="mb-1.5 block text-sm font-semibold text-slate-700">默认设备分类（可选）</label>
+              <select id="import-category" className="field" value={defaultCategory} onChange={e => setDefaultCategory(e.target.value)}>
+                <option value="">暂不指定分类</option>
+                {categories.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
           </div>
 
           <div>
@@ -102,10 +119,19 @@ export default function ImportModal({ initialDate, onClose, onImport }) {
 
       {step === 'preview' && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <label htmlFor="preview-date" className="mb-1.5 block text-sm font-semibold text-slate-700">统一归属日期</label>
-            <input id="preview-date" type="date" className="field" value={date} onChange={e => setDate(e.target.value)} />
-            <p className="mt-1.5 text-xs text-slate-500">新记录状态默认为“待排查”，项目号、通道号、标签可在导入后补充。</p>
+          <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="preview-date" className="mb-1.5 block text-sm font-semibold text-slate-700">统一归属日期</label>
+              <input id="preview-date" type="date" className="field" value={date} onChange={e => setDate(e.target.value)} />
+            </div>
+            <div>
+              <label htmlFor="preview-category" className="mb-1.5 block text-sm font-semibold text-slate-700">统一设备分类</label>
+              <select id="preview-category" className="field" value={defaultCategory} onChange={e => applyDefaultCategory(e.target.value)}>
+                <option value="">暂不指定分类</option>
+                {categories.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <p className="text-xs text-slate-500 sm:col-span-2">新记录状态默认为“待排查”，也可在下方单独调整每条的设备分类。</p>
           </div>
 
           {leading.length > 0 && (
@@ -130,6 +156,15 @@ export default function ImportModal({ initialDate, onClose, onImport }) {
                     autoCapitalize="off"
                     spellCheck={false}
                   />
+                  <select
+                    className="field w-32 shrink-0 px-2 py-2 text-xs sm:w-36"
+                    value={it.equipment_category || ''}
+                    onChange={e => updateItem(it.key, 'equipment_category', e.target.value)}
+                    aria-label={`第 ${idx + 1} 条设备分类`}
+                  >
+                    <option value="">未分类</option>
+                    {categories.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
                   <button type="button" onClick={() => setItems(list => list.filter(x => x.key !== it.key))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label={`删除第 ${idx + 1} 条`}>
                     <Trash2 size={17} />
                   </button>

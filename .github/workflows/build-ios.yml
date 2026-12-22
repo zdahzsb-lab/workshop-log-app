@@ -100,16 +100,16 @@ jobs:
           APP_PATH="build/ios/Build/Products/Release-iphoneos/App.app"
           test -d "$APP_PATH"
           cp -R "$APP_PATH" build/Payload/
-          (cd build && zip -qry ../workshop-log-v1.0.0-unsigned.ipa Payload)
-          ls -lh workshop-log-v1.0.0-unsigned.ipa
-          shasum -a 256 workshop-log-v1.0.0-unsigned.ipa
+          (cd build && zip -qry ../workshop-log-v1.1.0-unsigned.ipa Payload)
+          ls -lh workshop-log-v1.1.0-unsigned.ipa
+          shasum -a 256 workshop-log-v1.1.0-unsigned.ipa
 
       - name: Upload unsigned IPA artifact
         if: steps.signing.outputs.enabled != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: workshop-log-v1.0.0-unsigned-ipa
-          path: workshop-log-v1.0.0-unsigned.ipa
+          name: workshop-log-v1.1.0-unsigned-ipa
+          path: workshop-log-v1.1.0-unsigned.ipa
           retention-days: 30
           if-no-files-found: error
 
@@ -183,15 +183,15 @@ jobs:
 
           IPA_FILE=$(find build/export -name "*.ipa" | head -n 1)
           test -n "$IPA_FILE"
-          cp "$IPA_FILE" workshop-log-v1.0.0-signed.ipa
-          ls -lh workshop-log-v1.0.0-signed.ipa
-          shasum -a 256 workshop-log-v1.0.0-signed.ipa
+          cp "$IPA_FILE" workshop-log-v1.1.0-signed.ipa
+          ls -lh workshop-log-v1.1.0-signed.ipa
+          shasum -a 256 workshop-log-v1.1.0-signed.ipa
 
       - name: Upload signed IPA artifact
         if: steps.signing.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: workshop-log-v1.0.0-signed-ipa
-          path: workshop-log-v1.0.0-signed.ipa
+          name: workshop-log-v1.1.0-signed-ipa
+          path: workshop-log-v1.1.0-signed.ipa
           retention-days: 30
           if-no-files-found: error
