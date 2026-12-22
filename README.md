@@ -1,4 +1,5 @@
 # 设备日志 APK 下载
 
-- **v1.0.0 APK**: [workshop-log-v1.0.0.apk](./workshop-log-v1.0.0.apk) (3.8 MB)
-- **SHA-256**: `ec5375b00e5101c57e97684bf781a20b255ef7ec4b226d394a7eca08bb45d3e6`
+- **v1.1.0 APK（最新）**: [workshop-log-v1.1.0.apk](./workshop-log-v1.1.0.apk) (3.8 MB)
+  - SHA-256: `2b2a7f91599cac086b7b12345190772fade1b748da5a9fbaf4d4889afa83c558`
+- **v1.0.0 APK（旧版）**: [workshop-log-v1.0.0.apk](./workshop-log-v1.0.0.apk)
